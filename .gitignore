@@ -16,3 +16,4 @@ logs-api.txt
 # deploy secrets (generated locally, never committed)
 deploy/PRODUCTION_SECRETS.txt
 logs-web.txt
+*.tsbuildinfo
