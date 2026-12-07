@@ -20,3 +20,6 @@ https://nextjs.org/telemetry
  POST /api/auth/login 200 in 576ms
  ✓ Compiled / in 446ms (713 modules)
  GET / 200 in 750ms
+API /api/v1/auth/me -> 401
+ GET / 307 in 55ms
+ GET /login 200 in 43ms

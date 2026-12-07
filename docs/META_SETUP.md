@@ -11,18 +11,34 @@ account. Personal accounts cannot use the messaging or comment APIs at all.
 
 ## 2. Create the Meta app
 
+This project uses **Instagram API with Instagram Login** (Business Login for
+Instagram). No Facebook Page is needed for that setup.
+
 1. Go to <https://developers.facebook.com/apps> → **Create app**.
-2. Use case: **Manage everything on your Page** / add the **Instagram** product.
-3. Note your **App ID** and **App Secret** → these become `META_APP_ID` and
-   `META_APP_SECRET`. The secret is server-side only; never send it to the browser.
+2. Use case: **Other** → Next.
+3. App type: **Business** → Next (the Instagram product only exists for business
+   apps).
+4. App name `CommentPilot`, contact email → **Create app**.
+5. On the dashboard, find the **Instagram** product → **Set up**.
+   **API setup with Instagram login** is added automatically.
 
 ## 3. Connect your Instagram account
 
-1. In the app dashboard: Instagram → **API setup with Instagram login**.
-2. Add your Instagram account as a tester / connect it.
-3. Add the OAuth redirect URI **exactly** as it appears in `META_REDIRECT_URI`,
-   e.g. `http://localhost:8000/api/v1/auth/instagram/callback`.
-   A trailing-slash difference is the most common cause of failure.
+1. In the app dashboard: **Instagram → API setup with Instagram login**.
+2. Section 1: **Add all required permissions**, then keep only the three scopes
+   in section 4 below.
+3. Section 2 **Generate access tokens** → **Add account** → log in with
+   `@deejaymannyofficial`. The account must be public while testing.
+4. Section 3 **Set up Instagram business login** → add the redirect URL that the
+   backend will serve, e.g.
+   `https://<public-host>/api/auth/instagram/callback`, then open
+   **Business login settings** and copy:
+   - **Instagram App ID** → `META_APP_ID`
+   - **Instagram App Secret** → `META_APP_SECRET`
+
+   Meta matches the redirect URI exactly (scheme, host, path, no trailing slash),
+   and it must be HTTPS. A `http://localhost` URI is normally rejected, so use a
+   tunnel or the deployed host while testing.
 
 ## 4. Permissions
 
