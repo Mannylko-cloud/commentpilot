@@ -1,0 +1,30 @@
+# Render blueprint for CommentPilot.
+# One Docker web service runs the dashboard + API, and the database is an
+# external free Postgres (Neon). Values marked sync:false are asked for in the
+# Render dashboard and are never stored in git.
+services:
+  - type: web
+    name: commentpilot
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: API_URL
+        value: http://127.0.0.1:8000
+      - key: API_BASE_URL
+        value: http://127.0.0.1:8000
+      - key: APP_BASE_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false

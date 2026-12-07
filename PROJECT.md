@@ -65,9 +65,11 @@ Uske baad OAuth code likha jayega: connect button, callback, short-lived →
   `instagram_business_manage_comments`, `instagram_business_manage_messages`.
 - Admin role ka code + tests hain, admin UI nahi. Password reset / email
   verification abhi nahi hai.
-- Abhi tak koi public deploy nahi hua. Dashboard Python backend par chalta hai,
-  isliye usko live karne ke liye Python host chahiye (Sites/Cloudflare Worker
-  sirf Next.js part chala sakta hai).
+- Abhi tak koi public deploy nahi hua, lekin deploy ki taiyari ho gayi hai:
+  `Dockerfile` (ek container me API + dashboard), `render.yaml`, `deploy/start.sh`
+  aur steps `docs/DEPLOY.md` me. Host: Render (free) + Neon Postgres (free).
+  Docker image yahan build nahi hui (sandbox me docker nahi hai) — container ka
+  runtime shape standalone server se test kiya gaya hai.
 
 ## Commands jo kaam aayenge
 

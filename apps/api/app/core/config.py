@@ -90,6 +90,16 @@ class Settings(BaseSettings):
             ) from exc
         return value
 
+    @field_validator("database_url")
+    @classmethod
+    def _normalise_database_url(cls, value: str) -> str:
+        """Accept the plain URLs that hosts hand out (Neon, Render, Heroku)."""
+        if value.startswith(("postgres://", "postgresql://")):
+            value = value.replace("postgres://", "postgresql://", 1)
+            value = value.replace("postgresql://", "postgresql+asyncpg://", 1)
+        # asyncpg spells it ssl=require, hosts spell it sslmode=require.
+        return value.replace("sslmode=require", "ssl=require")
+
     @field_validator("session_ttl_hours")
     @classmethod
     def _check_session_ttl(cls, value: int) -> int:
@@ -107,24 +117,26 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _production_requirements(self) -> "Settings":
-        if self.app_env == "production":
-            missing = [
-                name
-                for name, value in (
-                    ("META_APP_ID", self.meta_app_id),
-                    ("META_APP_SECRET", self.meta_app_secret),
-                    ("META_WEBHOOK_VERIFY_TOKEN", self.meta_webhook_verify_token),
-                )
-                if not value
-            ]
-            if missing:
-                raise ValueError(
-                    "production requires these variables: " + ", ".join(missing)
-                )
-            if not self.database_url.startswith("postgresql"):
-                raise ValueError("production requires a PostgreSQL DATABASE_URL")
-            if not self.meta_redirect_uri.startswith("https://"):
-                raise ValueError("production requires an https META_REDIRECT_URI")
+        if self.app_env != "production":
+            return self
+        if not self.database_url.startswith("postgresql"):
+            raise ValueError("production requires a PostgreSQL DATABASE_URL")
+
+        # The app boots and serves auth/dashboard before the Meta app exists
+        # (Stage 4). But a half-configured Meta app is always a bug, so either
+        # all three values are present or none of them.
+        meta_values = {
+            "META_APP_ID": self.meta_app_id,
+            "META_APP_SECRET": self.meta_app_secret,
+            "META_WEBHOOK_VERIFY_TOKEN": self.meta_webhook_verify_token,
+        }
+        missing = [name for name, value in meta_values.items() if not value]
+        if 0 < len(missing) < len(meta_values):
+            raise ValueError(
+                "Meta configuration is incomplete; missing: " + ", ".join(missing)
+            )
+        if self.meta_configured and not self.meta_redirect_uri.startswith("https://"):
+            raise ValueError("production requires an https META_REDIRECT_URI")
         return self
 
     # --- derived ---------------------------------------------------------
@@ -134,7 +146,9 @@ class Settings(BaseSettings):
         if self.database_url.startswith("sqlite+aiosqlite"):
             return self.database_url.replace("sqlite+aiosqlite", "sqlite")
         if self.database_url.startswith("postgresql+asyncpg"):
-            return self.database_url.replace("postgresql+asyncpg", "postgresql+psycopg")
+            sync = self.database_url.replace("postgresql+asyncpg", "postgresql+psycopg")
+            # asyncpg spells it ssl=require, psycopg spells it sslmode=require.
+            return sync.replace("ssl=require", "sslmode=require")
         return self.database_url
 
     @property

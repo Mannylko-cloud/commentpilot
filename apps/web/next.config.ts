@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     "j9e0q8692n-3000.agent37.app",
     "localhost",
   ],
+  // One container serves the dashboard and proxies to the FastAPI backend.
+  output: "standalone",
   reactStrictMode: true,
   devIndicators: false,
 };
