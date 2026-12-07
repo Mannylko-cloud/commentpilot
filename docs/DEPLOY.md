@@ -55,14 +55,17 @@ Ye string aapke app ka data rakhegi. Isko kisi ke saath share mat karo.
 3. Apna `commentpilot` repo chuno → **Connect**.
    Render khud `render.yaml` padh lega (service name `commentpilot`, Docker
    build, free plan, health check `/login`).
-4. **Apply** dabao. Ab Render kuch values maangega:
-   - `DATABASE_URL` → Neon se copy ki hui string paste karo.
-   - `TOKEN_ENCRYPTION_KEY` → project ki `deploy/PRODUCTION_SECRETS.txt` file
-     me se copy karo.
-   - `APP_BASE_URL` → apna Render link, jaise
-     `https://commentpilot-xxxx.onrender.com` (URL deploy ke baad dikhega; galat
-     ho to baad me Environment me theek kar dena).
-   - `ADMIN_EMAILS` → apna email (isse aap admin ban jaoge). Optional.
+4. **Apply** dabao. Ab Render sirf ye 3 values maangega (baaki khud bhar leta
+   hai):
+
+   | Field | Kahan daalna hai |
+   | --- | --- |
+   | `DATABASE_URL` | Neon se copy ki hui poori `postgresql://...` string |
+   | `TOKEN_ENCRYPTION_KEY` | `PRODUCTION_SECRETS.txt` se `TOKEN_ENCRYPTION_KEY=` ke baad wali value |
+   | `ADMIN_EMAILS` | apna email (isse aap admin ban jaoge) |
+
+   `SESSION_SECRET`, `APP_ENV`, `API_URL`, `API_BASE_URL` Render khud set karta
+   hai — unme kuch daalne ki zaroorat nahi.
 5. **Deploy** — pehli build me 5–10 minute lagte hain (Docker image banti hai).
 
 Link milega: `https://commentpilot-xxxx.onrender.com`
