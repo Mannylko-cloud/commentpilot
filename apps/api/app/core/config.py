@@ -16,7 +16,12 @@ from cryptography.fernet import Fernet
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
+# In a checkout this module lives at <repo>/apps/api/app/core/config.py. The
+# deploy image flattens that to /app/app/core/config.py, where there is no repo
+# root to climb to, so fall back to the app root instead of indexing past it.
+_HERE = Path(__file__).resolve()
+APP_ROOT = _HERE.parents[2] if len(_HERE.parents) > 2 else _HERE.parent
+REPO_ROOT = _HERE.parents[4] if len(_HERE.parents) > 4 else APP_ROOT
 ENV_FILE = REPO_ROOT / ".env"
 
 PLACEHOLDERS = ("change-me", "changeme", "replace-me", "your-", "xxx")
