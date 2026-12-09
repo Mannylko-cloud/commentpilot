@@ -55,6 +55,11 @@ class Settings(BaseSettings):
     meta_app_secret: str = ""
     meta_redirect_uri: str = "http://localhost:8000/api/v1/auth/instagram/callback"
     meta_webhook_verify_token: str = ""
+    # Unified Login configuration id, used to build the login dialog URL.
+    meta_config_id: str = ""
+    # System-user access token from the Meta dashboard. Optional: the owner can
+    # also paste a token into the dashboard connect form instead.
+    meta_access_token: str = ""
     graph_api_version: str = "v23.0"
 
     # --- AI --------------------------------------------------------------

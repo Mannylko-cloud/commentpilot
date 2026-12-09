@@ -45,6 +45,7 @@ export type StatusResponse = {
     connected_username: string | null;
     meta_app_configured: boolean;
     webhook_configured: boolean;
+    token_present: boolean;
     permissions: { scope: string; state: string }[];
     note: string;
   };
@@ -83,7 +84,7 @@ async function getJson<T>(path: string, cookie?: string): Promise<T | null> {
 
 export const api = {
   me: (cookie?: string) => getJson<MeResponse>("/api/v1/auth/me", cookie),
-  status: () => getJson<StatusResponse>("/api/v1/status"),
+  status: (cookie?: string) => getJson<StatusResponse>("/api/v1/status", cookie),
   overview: (cookie?: string) =>
     getJson<OverviewResponse>("/api/v1/overview", cookie),
   automations: (cookie?: string) =>

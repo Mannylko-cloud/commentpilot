@@ -23,10 +23,11 @@ async def test_status_reports_honest_pending_state(client: AsyncClient) -> None:
     assert instagram["meta_app_configured"] is False
     states = {item["scope"]: item["state"] for item in instagram["permissions"]}
     assert states == {
-        "instagram_business_basic": "pending",
-        "instagram_business_manage_comments": "pending",
-        "instagram_business_manage_messages": "pending",
+        "instagram_basic": "pending",
+        "instagram_manage_comments": "pending",
+        "instagram_manage_messages": "pending",
     }
+    assert instagram["token_present"] is False
     assert body["ai"]["provider"] == "stub"
     assert body["ai"]["configured"] is True
 

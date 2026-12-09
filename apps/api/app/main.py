@@ -10,6 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.router import router as v1_router
+from app.api.webhooks import router as webhooks_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.db.session import get_session
@@ -58,6 +59,8 @@ def create_app() -> FastAPI:
         return JSONResponse(payload, status_code=200 if database == "ok" else 503)
 
     app.include_router(v1_router, prefix="/api/v1")
+    # Meta calls these exact paths; keep them outside the versioned prefix.
+    app.include_router(webhooks_router)
     return app
 
 

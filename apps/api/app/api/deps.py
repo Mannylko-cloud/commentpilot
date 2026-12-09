@@ -132,6 +132,17 @@ async def get_current_user(
     return user
 
 
+async def get_optional_user(
+    request: Request, session: AsyncSession = Depends(get_session)
+) -> User | None:
+    """The signed-in user, or None. For endpoints that are public but richer
+    when a session is present (the status card on the dashboard)."""
+    try:
+        return await get_current_user(request, session)
+    except HTTPException:
+        return None
+
+
 async def require_admin(user: User = Depends(get_current_user)) -> User:
     if user.role != "admin":
         raise HTTPException(

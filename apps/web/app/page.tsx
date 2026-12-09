@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ActivityList } from "@/components/ActivityList";
 import { AutomationCard } from "@/components/AutomationCard";
+import { ConnectInstagram } from "@/components/ConnectInstagram";
 import { MobileNav } from "@/components/MobileNav";
 import { Sidebar } from "@/components/Sidebar";
 import { StatCard } from "@/components/StatCard";
@@ -24,7 +25,7 @@ export default async function OverviewPage() {
   if (!session) redirect("/login");
 
   const [status, overview, automations] = await Promise.all([
-    api.status(),
+    api.status(cookieHeader),
     api.overview(cookieHeader),
     api.automations(cookieHeader),
   ]);
@@ -62,9 +63,9 @@ export default async function OverviewPage() {
                       Instagram abhi connected nahi hai
                     </p>
                     <p className="mt-0.5 text-xs leading-relaxed text-muted">
-                      Ye dashboard setup mode mein hai. Automations yahan save ho
-                      rahe hain, lekin live replies Stage 4 (Meta OAuth) ke baad
-                      hi chalenge.
+                      Meta app aur permissions ready hain. Ab apna Instagram
+                      professional account jodo — token Meta dashboard se aata
+                      hai, aur encrypted form me save hota hai.
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-1.5">
@@ -80,6 +81,32 @@ export default async function OverviewPage() {
                     ))}
                   </div>
                 </div>
+              )}
+
+              {!connected && (
+                <section className="rounded-2xl border border-line-soft bg-surface/60 p-4">
+                  <h2 className="text-sm font-semibold">Instagram connect karo</h2>
+                  <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted">
+                    Meta dashboard ke "Generate access tokens" section se token
+                    copy karo. App use token se account check karta hai — token
+                    tabhi save hota hai jab Meta account confirm kare.
+                  </p>
+                  <div className="mt-3">
+                    <ConnectInstagram
+                      connected={false}
+                      username={null}
+                      tokenPresent={status?.instagram.token_present ?? false}
+                    />
+                  </div>
+                </section>
+              )}
+
+              {connected && (
+                <ConnectInstagram
+                  connected
+                  username={status?.instagram.connected_username ?? null}
+                  tokenPresent={status?.instagram.token_present ?? false}
+                />
               )}
 
               <section>
